@@ -1,0 +1,5 @@
+cluster_id,risk_rate,competency_score_T4,competency_growth_T1_T4,activity_consistency_T4,learning_efficiency_T4,size,cluster_profile,label_evidence
+0,0.9931007550117157,0.19041765796724666,0.0031032002222626713,0.1616700430531404,0.0003964016819987406,7682,risk-prone declining learners,highest risk_rate with weakest competency_growth_T1_T4 among remaining clusters
+1,0.3777003933707358,0.5559578268817663,-0.023062784190668966,0.052635822079930644,0.003051377047189226,15507,low-activity but efficient learners,relatively high learning_efficiency_T4 with low activity_consistency_T4
+2,0.23946957878315134,0.5604428539851541,-0.02040771013465271,0.01892819217289738,0.0003700676501494582,3846,high-performing stable learners,lowest risk_rate and strongest competency_score_T4 among clusters
+3,0.5039582583663188,0.3735692462883968,-0.04682339832221291,0.040384290902065544,0.0015859098785718968,5558,irregular/anomalous learners,"does not match dominant high-performance, high-risk decline, or efficient-low-activity pattern"

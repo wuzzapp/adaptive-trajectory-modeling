@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# OULAD/raw and derived data should not be committed
+data/raw/*.csv
+data/interim/*.csv
+data/processed/*.csv
+
+# Runtime logs
+outputs/logs/*.log
+
+# Trained binary model artifacts
+outputs/models/*.joblib
+
+# Keep folder placeholders
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!outputs/logs/.gitkeep
+!outputs/models/.gitkeep
