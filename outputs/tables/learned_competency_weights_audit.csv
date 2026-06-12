@@ -1,0 +1,2 @@
+method,input_components,output_components,explained_variance_ratio,test_seen_during_fit
+train_only_pca,18,3,"[0.48068715709970283, 0.16682787383792638, 0.14109455523020967]",False

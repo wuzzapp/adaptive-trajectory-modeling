@@ -1,0 +1,119 @@
+feature,source,temporal_window,leakage_risk,notes
+code_module,static,global_or_static,low,no direct target or obvious future reference from name
+code_presentation,static,global_or_static,low,no direct target or obvious future reference from name
+gender,static,global_or_static,low,no direct target or obvious future reference from name
+region,static,global_or_static,low,no direct target or obvious future reference from name
+highest_education,static,global_or_static,low,no direct target or obvious future reference from name
+imd_band,static,global_or_static,low,no direct target or obvious future reference from name
+age_band,static,global_or_static,low,no direct target or obvious future reference from name
+num_of_prev_attempts,static,global_or_static,low,no direct target or obvious future reference from name
+studied_credits,static,global_or_static,low,no direct target or obvious future reference from name
+disability,static,global_or_static,low,no direct target or obvious future reference from name
+module_presentation_length,static,global_or_static,low,no direct target or obvious future reference from name
+target_multiclass,identifier_or_target,global_or_static,critical,target column; must never be a feature
+target_binary_risk,identifier_or_target,global_or_static,critical,target column; must never be a feature
+total_clicks_T1,activity,T1,low,no direct target or obvious future reference from name
+avg_clicks_per_day_T1,activity,T1,low,no direct target or obvious future reference from name
+active_days_T1,activity,T1,low,no direct target or obvious future reference from name
+activity_consistency_T1,activity,T1,low,no direct target or obvious future reference from name
+activity_std_T1,activity,T1,low,no direct target or obvious future reference from name
+last_activity_day_T1,activity,T1,low,no direct target or obvious future reference from name
+clicks_per_active_day_T1,activity,T1,low,no direct target or obvious future reference from name
+total_clicks_T2,activity,T2,low,no direct target or obvious future reference from name
+avg_clicks_per_day_T2,activity,T2,low,no direct target or obvious future reference from name
+active_days_T2,activity,T2,low,no direct target or obvious future reference from name
+activity_consistency_T2,activity,T2,low,no direct target or obvious future reference from name
+activity_std_T2,activity,T2,low,no direct target or obvious future reference from name
+last_activity_day_T2,activity,T2,low,no direct target or obvious future reference from name
+clicks_per_active_day_T2,activity,T2,low,no direct target or obvious future reference from name
+total_clicks_T3,activity,T3,low,no direct target or obvious future reference from name
+avg_clicks_per_day_T3,activity,T3,low,no direct target or obvious future reference from name
+active_days_T3,activity,T3,low,no direct target or obvious future reference from name
+activity_consistency_T3,activity,T3,low,no direct target or obvious future reference from name
+activity_std_T3,activity,T3,low,no direct target or obvious future reference from name
+last_activity_day_T3,activity,T3,low,no direct target or obvious future reference from name
+clicks_per_active_day_T3,activity,T3,low,no direct target or obvious future reference from name
+total_clicks_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+avg_clicks_per_day_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+active_days_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+activity_consistency_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+activity_std_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+last_activity_day_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+clicks_per_active_day_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+activity_growth_T1_T2,activity,T2,low,no direct target or obvious future reference from name
+activity_growth_T2_T3,activity,T3,low,no direct target or obvious future reference from name
+activity_growth_T3_T4,activity,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+activity_drop_ratio,activity,global_or_static,high,computed using total_clicks_T4 and total_clicks_T2
+mean_score_T1,assessment,T1,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+weighted_score_avg_T1,assessment,T1,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+score_std_T1,assessment,T1,low,no direct target or obvious future reference from name
+min_score_T1,assessment,T1,low,no direct target or obvious future reference from name
+max_score_T1,assessment,T1,low,no direct target or obvious future reference from name
+passed_ratio_T1,assessment,T1,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+failed_ratio_T1,assessment,T1,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+assessment_count_T1,assessment,T1,low,no direct target or obvious future reference from name
+submission_delay_mean_T1,assessment,T1,low,no direct target or obvious future reference from name
+submission_delay_std_T1,assessment,T1,low,no direct target or obvious future reference from name
+score_trend_T1,assessment,T1,low,no direct target or obvious future reference from name
+assessment_progress_T1,assessment,T1,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+mean_score_T2,assessment,T2,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+weighted_score_avg_T2,assessment,T2,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+score_std_T2,assessment,T2,low,no direct target or obvious future reference from name
+min_score_T2,assessment,T2,low,no direct target or obvious future reference from name
+max_score_T2,assessment,T2,low,no direct target or obvious future reference from name
+passed_ratio_T2,assessment,T2,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+failed_ratio_T2,assessment,T2,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+assessment_count_T2,assessment,T2,low,no direct target or obvious future reference from name
+submission_delay_mean_T2,assessment,T2,low,no direct target or obvious future reference from name
+submission_delay_std_T2,assessment,T2,low,no direct target or obvious future reference from name
+score_trend_T2,assessment,T2,low,no direct target or obvious future reference from name
+assessment_progress_T2,assessment,T2,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+mean_score_T3,assessment,T3,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+weighted_score_avg_T3,assessment,T3,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+score_std_T3,assessment,T3,low,no direct target or obvious future reference from name
+min_score_T3,assessment,T3,low,no direct target or obvious future reference from name
+max_score_T3,assessment,T3,low,no direct target or obvious future reference from name
+passed_ratio_T3,assessment,T3,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+failed_ratio_T3,assessment,T3,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+assessment_count_T3,assessment,T3,low,no direct target or obvious future reference from name
+submission_delay_mean_T3,assessment,T3,low,no direct target or obvious future reference from name
+submission_delay_std_T3,assessment,T3,low,no direct target or obvious future reference from name
+score_trend_T3,assessment,T3,low,no direct target or obvious future reference from name
+assessment_progress_T3,assessment,T3,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+mean_score_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+weighted_score_avg_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+score_std_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+min_score_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+max_score_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+passed_ratio_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+failed_ratio_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+assessment_count_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+submission_delay_mean_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+submission_delay_std_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+score_trend_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+assessment_progress_T4,assessment,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+assessment_mastery_T1,competency,T1,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+learning_efficiency_T1,competency,T1,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+engagement_consistency_T1,competency,T1,low,no direct target or obvious future reference from name
+progression_stability_T1,competency,T1,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_score_T1,competency,T1,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+assessment_mastery_T2,competency,T2,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+learning_efficiency_T2,competency,T2,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+engagement_consistency_T2,competency,T2,low,no direct target or obvious future reference from name
+progression_stability_T2,competency,T2,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_score_T2,competency,T2,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+assessment_mastery_T3,competency,T3,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+learning_efficiency_T3,competency,T3,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+engagement_consistency_T3,competency,T3,low,no direct target or obvious future reference from name
+progression_stability_T3,competency,T3,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_score_T3,competency,T3,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+assessment_mastery_T4,competency,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+learning_efficiency_T4,competency,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+engagement_consistency_T4,competency,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+progression_stability_T4,competency,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+competency_score_T4,competency,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+competency_growth_T1_T2,competency,T2,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_growth_T2_T3,competency,T3,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_growth_T3_T4,competency,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+competency_growth_T1_T4,competency,T4,high,uses late/full-course evidence; invalid for early-intervention claims
+competency_volatility,competency,global_or_static,high,computed across T1-T4; includes future information for early prediction

@@ -1,0 +1,2 @@
+method,train_silhouette,train_davies_bouldin,train_cluster_sizes,test_cluster_sizes,test_seen_during_fit,state_features
+KMeans on T1-T3 state sequence vector,0.48482507101831296,0.8538639184623797,"{""0"": 14377, ""1"": 1058, ""2"": 7317, ""3"": 3370}","{""0"": 3555, ""1"": 237, ""2"": 1836, ""3"": 843}",False,18

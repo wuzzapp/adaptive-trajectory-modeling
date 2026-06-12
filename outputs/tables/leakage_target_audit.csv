@@ -1,0 +1,12 @@
+feature,leakage_risk,reason
+final_result,not_in_feature_matrix,"used in preprocessing.prepare_targets to create targets, then excluded from model feature groups"
+target_multiclass,critical,target column; must never be a feature
+target_binary_risk,critical,target column; must never be a feature
+passed_ratio_T1,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+failed_ratio_T1,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+passed_ratio_T2,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+failed_ratio_T2,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+passed_ratio_T3,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+failed_ratio_T3,medium,assessment outcome/progress feature; valid only if available at prediction cutoff
+passed_ratio_T4,high,uses late/full-course evidence; invalid for early-intervention claims
+failed_ratio_T4,high,uses late/full-course evidence; invalid for early-intervention claims

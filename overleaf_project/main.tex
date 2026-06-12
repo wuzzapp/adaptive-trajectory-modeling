@@ -1,0 +1,530 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+
+\usepackage[letterpaper,top=1.9cm,bottom=2.54cm,left=1.57cm,right=1.57cm,columnsep=0.63cm]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Engineering, Technology \& Applied Science Research Vol. XX, No. X, 20XX, XXXXX--XXXXX}
+\fancyhead[R]{\small \thepage}
+\fancyfoot[L]{\small www.etasr.com}
+\fancyfoot[C]{\small DO NOT ALTER HEADER \& FOOTER. THEY WILL BE COMPLETED DURING EDITING}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}{\normalfont\bfseries\centering}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\itshape}{\thesubsection.}{0.5em}{}
+\captionsetup{font=small,labelfont=bf}
+
+\newcommand{\etasrtitle}[1]{\begin{center}{\LARGE\bfseries #1}\end{center}}
+\newcommand{\etasrauthor}[3]{\begin{center}\textbf{#1}\\#2\\#3\end{center}}
+
+\begin{document}
+
+\twocolumn[
+\etasrtitle{Competency-Aware Adaptive Educational Trajectory Modeling Using Temporal Learner States and Explainable Machine Learning}
+
+\etasrauthor{1st Author GIVEN NAME FAMILY NAME}{Department or Faculty, University Name, City, Country}{email@example.com (corresponding author)}
+\etasrauthor{2nd Author GIVEN NAME FAMILY NAME}{Department or Faculty, University Name, City, Country}{email@example.com}
+
+\begin{center}
+Received: 1 January 202X \textbar{} Revised: 2 February 202X \textbar{} Accepted: 3 March 202X\\
+Licensed under a CC-BY 4.0 license \textbar{} Copyright (c) by the authors \textbar{} DOI: https://doi.org/10.48084/etasr.XXXX
+\end{center}
+
+\noindent\textbf{ABSTRACT}\\
+\noindent Educational risk prediction is useful only when it can be connected to the timing and structure of student learning behavior. Many learning analytics models still describe learners through static or final aggregate features, which limits their use for adaptive support. This paper presents a competency-aware adaptive educational trajectory modeling framework built on the Open University Learning Analytics Dataset. The framework constructs temporal learner states, derives activity and assessment features, computes competency-oriented state variables with train-only normalization, trains supervised models under group-based validation, discovers latent learner profiles, estimates uncertainty and error concentration, and uses explainable machine learning to support adaptive decision rules. Experiments on 32,593 student-course records show that temporal and competency-aware features outperform static-only features under leakage-controlled student-group validation. Static features achieved an F1-score near 0.66, whereas the strict T1--T3 activity, assessment, and competency benchmark achieved an F1-score of 0.9131 and ROC-AUC of 0.9691 with XGBoost. Early prediction improved consistently as more temporal evidence became available, with the best F1 increasing from 0.8073 at T1 to 0.8700 at T1+T2 and 0.9131 at T1+T2+T3. Cluster-level analysis separated risk-prone, efficient, stable, and irregular learner profiles. SHAP explanations showed that activity growth, assessment progress, and score-based features were major drivers of risk prediction. The proposed framework provides leakage-controlled prediction, profile-level interpretation, uncertainty-aware diagnosis, and actionable adaptive recommendations.
+
+\vspace{0.3cm}
+\noindent\textbf{Keywords}-learning analytics; educational data mining; competency modeling; temporal learner states; adaptive learning; explainable machine learning; OULAD
+\vspace{0.5cm}
+]
+
+\section{Introduction}
+Online and blended courses record fine-grained traces of student behavior. These traces include page visits, resource clicks, assessment submissions, grades, and course outcomes. Learning analytics uses such data to identify students who may fail or withdraw, and educational data mining provides the modeling tools needed to make these predictions reproducible and measurable \cite{siemens2013learning,romero2020educational}. Recent reviews also stress that predictive systems are more useful when they are tied to study success, instructor action, and interpretable feedback rather than to accuracy alone \cite{ifenthaler2020utilising,viberg2018landscape,matcha2020dashboards,alyahyan2020predicting,hellas2018predicting}. Still, high predictive accuracy alone does not make a model useful for teaching. A model that returns a risk probability without showing how the student's trajectory developed gives limited guidance to instructors.
+
+The Open University Learning Analytics Dataset (OULAD) is one of the most widely used public datasets for this problem \cite{kuzilek2017oulad}. It combines demographic records, course metadata, virtual learning environment activity, assessment definitions, submissions, and final outcomes. This structure makes OULAD suitable for temporal modeling because student behavior is observed across the course rather than only at the end. OULAD and related online learning datasets have been used for dropout prediction, performance prediction, and early alert modeling \cite{waheed2020predicting,mubarak2020prediction,tomasevic2020overview,azcona2019detecting}. Temporal learner modeling has also been studied through knowledge tracing and temporal learning analytics, where the order and timing of evidence are central to the prediction problem \cite{piech2015deep,gervet2020deep,pandey2019self,choi2020towards,akcapinar2019temporal}. Previous work has used OULAD for performance prediction, dropout detection, and activity modeling, but many pipelines still rely on final aggregates or focus on a single modeling stage. A practical adaptive system needs more than a classifier. It needs temporal state construction, early prediction, learner profiling, uncertainty analysis, and interpretable rules that connect model output to educational action.
+
+Interpretability and reliability are also central to educational deployment. SHAP and local surrogate explanations are common tools for explaining supervised models \cite{lundberg2017shap,ribeiro2016why}, while broader XAI surveys emphasize that explanations should match the decision context \cite{barredo2020explainable}. In education, XAI is increasingly discussed as a condition for trust, feedback, and human oversight \cite{khosravi2022explainable}. Fairness and bias are equally relevant because educational models can reproduce differences across groups, courses, or prior opportunities \cite{baker2022algorithmic,mehrabi2021survey}. Finally, probability calibration and uncertainty estimation are needed when a model recommendation may affect a student's learning support pathway \cite{guo2017calibration,lakshminarayanan2017simple}.
+
+This paper proposes a competency-aware adaptive educational trajectory modeling framework. The novelty is not the use of machine learning in education. The contribution is the integration of dynamic competency-oriented learner states with supervised prediction, latent profile discovery, uncertainty and error analysis, explainable machine learning, and rule-based adaptive decision logic. The framework treats each student-course enrollment as a trajectory composed of four temporal states: the first 25\%, 50\%, 75\%, and 100\% of the course.
+
+The study is guided by four research questions. First, do competency-oriented temporal states improve risk prediction compared with static student features? Second, how early can student risk be detected from partial course information? Third, what latent learner profiles emerge from competency-temporal features? Fourth, can model uncertainty and SHAP explanations support transparent adaptive decisions?
+
+The main contributions are: (1) a reproducible feature engineering pipeline for OULAD that builds temporal activity, assessment, and competency states; (2) a competency-score proxy that combines assessment mastery, passing behavior, engagement consistency, learning efficiency, and progression stability with train-only scaling; (3) a leakage-controlled feature-group comparison that separates static, activity, assessment, competency, and cluster effects; (4) an early prediction experiment that evaluates T1, T1+T2, and T1+T2+T3 without T4 features; and (5) an interpretable decision layer based on risk probability, uncertainty, competency growth, cluster membership, and SHAP feature evidence.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with Related Literature}
+\label{tab:literature}
+\begin{tabular}{p{0.25\linewidth}p{0.30\linewidth}p{0.32\linewidth}}
+\toprule
+Study Type & Main Focus & Difference from This Work \\
+\midrule
+Learning analytics reviews \cite{romero2020educational,ifenthaler2020utilising,matcha2020dashboards} & Surveys of methods, dashboards, and study-success support & Do not implement a leakage-controlled OULAD trajectory pipeline \\
+OULAD prediction studies \cite{waheed2020predicting,mubarak2020prediction,tomasevic2020overview} & Outcome or dropout prediction from VLE and assessment traces & Often emphasize prediction, with less integration of clustering, uncertainty, and adaptive rules \\
+Temporal and knowledge tracing models \cite{piech2015deep,gervet2020deep,pandey2019self,choi2020towards} & Sequential modeling of learner knowledge or interactions & Usually focus on sequence prediction rather than competency-state decision support on OULAD \\
+XAI and responsible AI studies \cite{lundberg2017shap,khosravi2022explainable,baker2022algorithmic} & Explanation, fairness, trust, and model transparency & Provide principles/tools but not a complete temporal educational trajectory experiment \\
+This study & Competency-aware temporal states, group validation, clustering, uncertainty, SHAP, and adaptive rules & Combines leakage-controlled early prediction with interpretable learner-profile decision support \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Materials and Methods}
+\subsection{Dataset and Prediction Targets}
+The experiments use OULAD, which contains data from modules and presentations offered by The Open University \cite{kuzilek2017oulad}. The raw files used in this study are studentInfo, studentAssessment, assessments, studentVle, vle, and courses. A unique student-course key was created by combining the student identifier, module code, and presentation code. Each row in the final analytic dataset represents one student enrolled in one course presentation.
+
+Two targets were prepared. The multiclass target is the original final result with four categories: Distinction, Pass, Fail, and Withdrawn. The binary risk target maps Fail and Withdrawn to 1 and maps Pass and Distinction to 0. The final processed dataset contains 32,593 student-course records and 28,785 unique students. Table \ref{tab:dataset} summarizes the dataset and feature groups.
+
+\begin{table}[t]
+\centering
+\caption{Dataset and Feature Summary}
+\label{tab:dataset}
+\begin{tabular}{lr}
+\toprule
+Item & Value \\
+\midrule
+Student-course records & 32,593 \\
+Unique students & 28,785 \\
+Pass records & 12,361 \\
+Withdrawn records & 10,156 \\
+Fail records & 7,052 \\
+Distinction records & 3,024 \\
+Static features & 11 \\
+Temporal features & 79 \\
+Competency features & 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{System Architecture}
+Figure \ref{fig:framework} shows the computational workflow. Raw OULAD tables are first validated and loaded. Course length is merged into the student-course table so that time windows can be defined consistently across modules. Activity and assessment features are then extracted for each temporal window. Competency states are computed from normalized performance and engagement indicators. These representations support supervised prediction, clustering, uncertainty analysis, SHAP explanations, and adaptive decisions.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{framework_architecture.png}
+\caption{Framework architecture from raw OULAD records to temporal segmentation, competency-state construction, prediction, clustering, uncertainty/error analysis, explainability, and adaptive decision logic.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Temporal Window Construction}
+Each course presentation was divided according to its official presentation length. Four cumulative windows were used: T1 for the first 25\%, T2 for the first 50\%, T3 for the first 75\%, and T4 for the full course. Cumulative windows were selected because they match a realistic monitoring process: at each point in time, an instructor has access to all information observed so far, but not future observations.
+
+For each window, activity features were derived from studentVle. These included total clicks, average clicks per active day, number of active days, activity consistency, activity standard deviation, last activity day, activity growth between consecutive windows, and activity drop ratio. Assessment features were derived by merging studentAssessment with assessments. These included mean score, weighted score average, score standard deviation, minimum and maximum score, passed ratio, failed ratio, assessment count, submission-delay statistics, score trend, and assessment progress.
+
+\begin{table}[t]
+\centering
+\caption{Main Feature Engineering Blocks}
+\label{tab:features}
+\begin{tabular}{p{0.27\linewidth}p{0.60\linewidth}}
+\toprule
+Block & Examples \\
+\midrule
+Static & demographics, previous attempts, credits, module and presentation metadata \\
+Activity & total clicks, active days, activity consistency, growth, drop ratio \\
+Assessment & weighted score, score trend, passed ratio, delay, progress \\
+Competency & mastery, efficiency, stability, competency score, growth, volatility \\
+Profile & cluster identifier and cluster-level profile statistics \\
+Uncertainty & confidence, uncertainty, error flag, borderline trajectory status \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Competency-Oriented Learner State}
+The competency score is a proxy rather than a direct psychometric latent trait. It is designed to summarize evidence of mastery, progression, and efficient engagement in a way that can be computed from OULAD. For each temporal window $t$, the state includes assessment mastery, learning efficiency, engagement consistency, progression stability, and an overall competency score. The score is defined as:
+\begin{equation}
+C_t = 0.30M_t + 0.20P_t + 0.20E_t + 0.15L_t + 0.15S_t,
+\end{equation}
+where $M_t$ is normalized weighted assessment score, $P_t$ is passed-assessment ratio, $E_t$ is engagement consistency, $L_t$ is learning efficiency, and $S_t$ is progression stability. The weights are not treated as psychometrically validated latent competency parameters. They define an interpretable proxy state. Assessment mastery receives the largest weight because it is the closest OULAD indicator of demonstrated course competence. Passed-assessment ratio and engagement consistency receive intermediate weights because they capture successful completion behavior and regular participation. Learning efficiency and progression stability receive smaller weights because they are secondary indicators: they help distinguish productive engagement from high-volume activity, but are less direct evidence of competence than assessment outcomes.
+
+Alternative weights such as 0.40/0.10/0.20/... are possible. The selected weights prioritize direct evidence of mastery while retaining behavioral and stability information. The purpose of (1) is state construction and interpretability, not direct metric optimization. Optimizing the weights against the risk label would make the competency score closer to a supervised risk score and weaken its interpretation as a learner-state proxy. To test this design choice, the experiments compare the fixed competency score with raw assessment features and with a learned train-only PCA competency representation. In the leakage-controlled results, PCA was less predictive and less interpretable, while raw assessment features remained the strongest single predictive group. In the leakage-controlled experiments, normalization parameters are fitted on the training split only and then applied to the test split. Primary early prediction uses T1--T3 features only. T4 is retained only for a separate retrospective full-trajectory analysis.
+
+\subsection{Models and Evaluation}
+The primary experiments use group-based validation by student identifier. The same student cannot appear in both training and test sets. Feature groups include static-only, activity-only, assessment-only, competency-only, activity plus assessment, activity plus assessment plus competency, and the same set with train-only cluster assignment. Logistic Regression, Random Forest \cite{breiman2001random}, XGBoost \cite{chen2016xgboost}, and LightGBM \cite{ke2017lightgbm} were trained. Scikit-learn was used for preprocessing, group splitting, cross-validation, and metrics \cite{pedregosa2011scikit}.
+
+Binary prediction was evaluated using accuracy, precision, recall, F1-score, ROC-AUC, PR-AUC, and confusion matrix. Multiclass prediction was evaluated using accuracy, macro precision, macro recall, macro F1, weighted F1, and confusion matrix. Early prediction experiments used only features available up to the selected temporal boundary. This avoids future-information leakage when evaluating T1, T1+T2, and T1+T2+T3 scenarios.
+
+Statistical significance was tested with paired t-tests and Wilcoxon signed-rank tests over five group-based folds. The tests compare static features against competency representations, assessment features against competency representations, and early temporal settings. Both tests are reported because the paired t-test is more sensitive with five folds, whereas Wilcoxon is nonparametric but conservative at this sample size.
+
+\subsection{Clustering, Uncertainty, and Explanations}
+KMeans and Gaussian Mixture Models were compared for latent profile discovery using competency-temporal features. For the final trajectory-state clustering, KMeans was evaluated for $k=2$ to $k=6$ using silhouette score, Davies-Bouldin score, and cluster-size distribution. Cluster labels were generated from relative evidence in the cluster statistics. This avoided fixed thresholds that might fail when feature scales vary. The four-cluster solution was selected as an interpretability-oriented compromise: $k=2$ had the strongest internal indices but collapsed the structure into a coarse high-risk/nonrisk split, whereas $k=4$ had the best Davies-Bouldin score among solutions with at least three profiles and produced separable educational trajectory types.
+
+For the best binary model, predicted probabilities were used to compute confidence and uncertainty. Confidence is the maximum class probability, and uncertainty is one minus confidence. Errors were then analyzed by cluster to identify profiles where the classifier was less reliable. SHAP was used to explain tree-based model predictions and to identify global feature importance \cite{lundberg2017shap}. The decision layer used risk probability, uncertainty, latest competency score, competency growth, cluster identifier, and important features to assign adaptive labels and recommendations.
+
+Fairness diagnostics were computed for gender, age band, and highest education level. The purpose was not to claim fairness certification, but to verify whether model performance varied substantially across major OULAD demographic groups. Subgroup F1, ROC-AUC, precision, recall, support, and positive rate were computed on the held-out student-group test set.
+
+\subsection{Adaptive Decision Rules and Reproducibility}
+The decision layer was implemented as a transparent decision policy rather than as another black-box model. Table \ref{tab:decisionrules} summarizes the main rule families, the evidence used by each rule, and the intended action. The rules do not replace instructor judgment. They translate model outputs into reproducible recommendation categories that can be audited, stress-tested, and adjusted by educators. Their research role is to connect trajectory modeling outputs to explicit educational actions, not to prove that these actions are optimal in live teaching.
+
+\begin{table}[t]
+\centering
+\caption{Adaptive Decision Rule Families}
+\label{tab:decisionrules}
+\begin{tabular}{p{0.29\linewidth}p{0.29\linewidth}p{0.29\linewidth}}
+\toprule
+Condition & Evidence Used & Recommendation \\
+\midrule
+High risk and declining competency & risk probability, competency growth & Immediate instructor intervention \\
+High uncertainty or borderline probability & confidence, uncertainty, probability range & Additional assessment \\
+Low risk and strong competency & risk probability, latest competency state & Advanced materials or standard monitoring \\
+Declining competency growth & T1--T3 competency trajectory & Remedial materials \\
+Moderate risk or mixed evidence & mixed probability and state evidence & Close monitoring \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The implementation was organized as a reproducible Python project. It separates data loading, preprocessing, temporal features, competency features, modeling, clustering, uncertainty analysis, explainability, visualization, and reporting into modules. The pipeline saves processed tables, result tables, figures, trained models, and an experiment summary report. Random seeds were fixed at 42. Raw OULAD files are not redistributed, but the code expects the official files to be placed in the local raw-data directory.
+
+\section{Results}
+\subsection{Strict Leakage-Controlled Risk Prediction}
+Table \ref{tab:binary} reports the primary binary risk prediction results under student-grouped validation using T1--T3 evidence only. XGBoost achieved the highest F1-score of 0.9131, whereas LightGBM achieved the highest ROC-AUC and PR-AUC. The student overlap audit confirmed zero shared students between train and test sets.
+
+\begin{table}[t]
+\centering
+\caption{Strict Leakage-Controlled Binary Risk Prediction Results}
+\label{tab:binary}
+\begin{tabular}{lccc}
+\toprule
+Model & F1 & ROC-AUC & PR-AUC \\
+\midrule
+Logistic Regression & 0.9106 & 0.9621 & 0.9730 \\
+Random Forest & 0.9119 & 0.9665 & 0.9756 \\
+XGBoost & \textbf{0.9131} & 0.9691 & 0.9774 \\
+LightGBM & 0.9129 & 0.9692 & 0.9775 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Multiclass Final-Result Prediction}
+The multiclass task required separating Distinction, Pass, Fail, and Withdrawn. It was harder than binary risk prediction, as expected. XGBoost achieved the highest accuracy, 0.7561, and weighted F1, 0.7417. LightGBM achieved the highest macro F1, 0.6990. The result is useful because it shows that the framework can model detailed final outcomes, but its strongest operational use is binary risk detection.
+
+\begin{table}[t]
+\centering
+\caption{Multiclass Prediction Results}
+\label{tab:multi}
+\begin{tabular}{lccc}
+\toprule
+Model & Accuracy & Macro F1 & Weighted F1 \\
+\midrule
+Logistic Regression & 0.7323 & 0.6569 & 0.7084 \\
+Random Forest & 0.7434 & 0.6843 & 0.7300 \\
+SVM & 0.7322 & 0.6454 & 0.7040 \\
+XGBoost & 0.7561 & 0.6979 & 0.7417 \\
+LightGBM & 0.7541 & 0.6990 & 0.7413 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature Group Comparison}
+The feature-group results in Table \ref{tab:ablation} show the effect of each representation block under the same leakage-controlled split. Static features alone remained weak. Activity features provided a large improvement, assessment features were stronger, and adding competency features preserved strong performance while improving interpretability. Adding cluster assignment produced only a small additional gain, so clustering is treated mainly as an interpretation and uncertainty-analysis component.
+
+\begin{table}[t]
+\centering
+\caption{Leakage-Controlled Feature Group Comparison}
+\label{tab:ablation}
+\begin{tabular}{llcc}
+\toprule
+Feature Group & Best Model & F1 & ROC-AUC \\
+\midrule
+Static & Logistic Regression & 0.6593 & 0.6749 \\
+Activity & Logistic Regression & 0.8608 & 0.9306 \\
+Assessment & LightGBM & 0.9110 & 0.9673 \\
+Competency & LightGBM & 0.8953 & 0.9563 \\
+Activity+Assessment & Random Forest & 0.9146 & 0.9667 \\
+Activity+Assessment+Competency & XGBoost & 0.9131 & 0.9691 \\
+With Train-Only Cluster & XGBoost & \textbf{0.9139} & 0.9692 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{feature_group_comparison.png}
+\caption{Leakage-controlled feature group comparison.}
+\label{fig:ablation}
+\end{figure}
+
+Table \ref{tab:repr} examines the relation between raw assessment features and competency representations. The result is important for interpreting the contribution. Raw assessment features are the strongest single feature group, with mean F1 of 0.9139 in five group-based folds. Fixed competency features are much stronger than static features but slightly weaker than raw assessment features. Adding competency to assessment does not materially improve F1, although it gives a compact representation for trajectory interpretation and adaptive rules.
+
+\begin{table}[t]
+\centering
+\caption{Assessment and Competency Representation Comparison}
+\label{tab:repr}
+\begin{tabular}{lcc}
+\toprule
+Representation & F1 & ROC-AUC \\
+\midrule
+Static & 0.6565 & 0.6690 \\
+Assessment & 0.9139 & 0.9681 \\
+Fixed competency & 0.8986 & 0.9572 \\
+Learned competency PCA & 0.7977 & 0.8809 \\
+Assessment+competency & 0.9131 & 0.9688 \\
+Full temporal+competency & 0.9154 & 0.9700 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table \ref{tab:stats} reports selected significance tests. Static versus fixed competency is significant with the paired t-test for F1 and ROC-AUC, confirming that the competency representation is not a random improvement over static features. Wilcoxon is not significant at $p<0.05$ because only five paired folds were used, making the two-sided signed-rank test conservative. Assessment features significantly outperform fixed competency, which supports a more cautious interpretation: the competency layer is not the sole predictive driver, but an interpretable trajectory representation built from assessment and engagement evidence.
+
+\begin{table}[t]
+\centering
+\caption{Selected Statistical Significance Results}
+\label{tab:stats}
+\begin{tabular}{llcc}
+\toprule
+Comparison & Metric & t-test $p$ & Wilcoxon $p$ \\
+\midrule
+Static vs competency & F1 & $2.32\times10^{-8}$ & 0.0625 \\
+Static vs competency & ROC-AUC & $1.52\times10^{-8}$ & 0.0625 \\
+Assessment vs competency & F1 & 0.0009 & 0.0625 \\
+Assessment vs assessment+competency & F1 & 0.3365 & 0.4375 \\
+T1 vs T1+T2 & F1 & $5.77\times10^{-5}$ & 0.0625 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Early Prediction}
+Table \ref{tab:early} and Figure \ref{fig:early} show the leakage-controlled early prediction experiment. The T1-only setting achieved a best F1-score of 0.8073. Adding T2 increased the best F1-score to 0.8700. Adding T3 increased the best F1-score to 0.9131. This monotonic trend supports the use of temporal learner states for early monitoring without using T4 full-course evidence.
+
+\begin{table}[t]
+\centering
+\caption{Early Prediction Results}
+\label{tab:early}
+\begin{tabular}{lcc}
+\toprule
+Temporal Setting & F1 & ROC-AUC \\
+\midrule
+T1 & 0.8073 & 0.8868 \\
+T1+T2 & 0.8700 & 0.9404 \\
+T1+T2+T3 & \textbf{0.9131} & 0.9691 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{early_prediction_results.png}
+\caption{Early risk prediction from partial temporal evidence.}
+\label{fig:early}
+\end{figure}
+
+\subsection{Latent Learner Profiles}
+The final clustering analysis used T1--T3 trajectory-state vectors rather than one static feature block. Each vector contained competency score, assessment mastery, engagement consistency, activity, weighted score, and assessment progress across the first three temporal states. The resulting clusters in Table \ref{tab:clusters} show distinct trajectory patterns. One small cluster had a risk rate of 0.970 and very low assessment progress, whereas the stable improving trajectory had the lowest risk rate, 0.186, and the highest final T3 competency among the clusters.
+
+\begin{table}[t]
+\centering
+\caption{Latent Cluster Profile Summary}
+\label{tab:clusters}
+\begin{tabular}{lccc}
+\toprule
+Profile & Risk & T3 Comp. & Size \\
+\midrule
+Efficient low-activity & 0.420 & 0.538 & 3,555 \\
+Risk-prone declining & 0.970 & 0.358 & 237 \\
+Irregular & 0.827 & 0.208 & 1,836 \\
+Stable improving & 0.186 & 0.572 & 843 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{trajectory_cluster_projection.png}
+\caption{PCA projection of T1--T3 trajectory-state vectors colored by latent trajectory cluster.}
+\label{fig:clusterpca}
+\end{figure}
+
+\subsection{Uncertainty and Error Concentration}
+Table \ref{tab:uncertainty} summarizes uncertainty and error by cluster. Cluster 0 had very high predicted risk and very low error, suggesting a clearly separable high-risk profile. Cluster 3 had the highest uncertainty, 0.0872, and the highest error rate, 0.1085. This is exactly the type of group where a decision-support system should avoid automatic intervention and instead recommend additional assessment or close monitoring.
+
+\begin{table}[t]
+\centering
+\caption{Uncertainty and Error by Cluster}
+\label{tab:uncertainty}
+\begin{tabular}{lccc}
+\toprule
+Cluster & Uncertainty & Error & Risk Prob. \\
+\midrule
+0 & 0.0018 & 0.0026 & 0.9934 \\
+1 & 0.0498 & 0.0566 & 0.3654 \\
+2 & 0.0345 & 0.0479 & 0.2087 \\
+3 & 0.0872 & 0.1085 & 0.5030 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fairness Diagnostics}
+Table \ref{tab:fairness} summarizes the largest subgroup performance gaps. The gender F1 gap was 0.0084 and the age-band F1 gap was 0.0047, suggesting similar performance across these groups in the held-out test set. The highest-education F1 gap was larger, 0.0248, partly because the No Formal qualifications subgroup was small. These results do not prove fairness, but they provide a first diagnostic check that should be reported before any educational deployment.
+
+\begin{table}[t]
+\centering
+\caption{Fairness Diagnostic Gap Summary}
+\label{tab:fairness}
+\begin{tabular}{lccc}
+\toprule
+Attribute & Metric & Gap & Groups \\
+\midrule
+Gender & F1 & 0.0084 & F to M \\
+Gender & Recall & 0.0248 & F to M \\
+Age band & F1 & 0.0047 & 35--55 to 0--35 \\
+Education & F1 & 0.0248 & No formal to lower than A level \\
+Education & Precision & 0.0256 & No formal to lower than A level \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{SHAP Explanations}
+The SHAP analysis identified activity growth from T2 to T3, assessment progress at T3, mean score at T3, and related T1--T3 assessment and activity variables as important drivers of risk prediction. These features are educationally interpretable. A model prediction can therefore be explained in terms of reduced activity, delayed or incomplete assessment progress, unstable competency development, or weak assessment performance before the full course has ended.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{shap_summary.png}
+\caption{SHAP summary plot showing feature-level contribution patterns.}
+\label{fig:shapsummary}
+\end{figure}
+
+\subsection{Adaptive Decision Logic}
+The adaptive decision layer maps model outputs to educational recommendations. High predicted risk with declining competency is mapped to immediate instructor intervention. High uncertainty is mapped to additional assessment. Declining competency is mapped to remedial materials. Moderate cases are mapped to close monitoring.
+
+\section{Discussion}
+The results support the claim that learner risk should be modeled as a temporal trajectory rather than as a static record. Static demographic and course features produced weak performance. Assessment behavior was the strongest single source of predictive signal, which is expected because OULAD final outcomes are closely tied to assessment progress and scores. The competency layer should therefore not be interpreted as the sole source of predictive strength. Its contribution is that it converts raw assessment and engagement evidence into a compact learner-state representation that can be used for trajectory clustering, uncertainty analysis, explanations, and adaptive rules.
+
+The comparative evidence in this study is based on controlled internal baselines rather than a direct table of cross-paper scores. This is deliberate. OULAD studies often differ in target definition, module filtering, withdrawal handling, temporal cutoff, feature leakage control, and train-test protocol, so direct metric comparison can be misleading. The most reliable comparison here is the feature-group design, where the same group split, target, preprocessing rules, and model family are used across all feature groups. Under that controlled setting, the gain from static-only features to temporal learner-state representations is large. The framework therefore improves the representation of learner trajectories, not merely the choice of classifier.
+
+The early prediction experiment is the most relevant part for adaptive education. A model that performs well only after the course ends has limited intervention value. Here, the first quarter of the course already produced an F1-score above 0.82, and the first half produced an F1-score close to 0.88. These results suggest that temporal learner states can support practical early-alert systems.
+
+The clustering and uncertainty modules add a second layer of interpretation. Cluster 0 is a clear high-risk group. Cluster 3 is more ambiguous and has the largest error concentration. This distinction matters. A high-confidence high-risk learner can be prioritized for direct intervention, whereas a high-uncertainty learner may need additional diagnostic assessment before an intervention is selected.
+
+The SHAP results are consistent with the design of the framework. Activity growth, assessment progress, competency volatility, and score-based indicators were influential. These are not arbitrary black-box variables. They correspond to behaviors and performance changes that instructors can understand and act on.
+
+There are also limitations. The competency score is a proxy constructed from available OULAD variables. It is not a validated psychometric competency measure. T4 contains full-course information and is therefore excluded from primary early-intervention metrics. The clustering labels are relative to the discovered profiles, so phrases such as stable or efficient should be understood in relation to the other clusters in this dataset. Finally, the adaptive recommendations are rule-based and should be validated with educators before deployment in a live course.
+
+\section{Conclusion}
+This paper presented a competency-aware adaptive educational trajectory modeling framework using OULAD. The framework constructs temporal learner states, derives competency-oriented features, trains supervised models, discovers latent profiles, analyzes uncertainty and errors, generates SHAP explanations, and maps model outputs to adaptive recommendations.
+
+The best strict leakage-controlled binary risk model achieved an F1-score of 0.9131, ROC-AUC of 0.9691, and PR-AUC of 0.9774 using T1--T3 evidence under student-grouped validation. The feature-group study showed that temporal activity, assessment, and competency-aware features strongly outperform static-only features. Early prediction improved from an F1-score of 0.8073 at T1 to 0.8700 at T1+T2 and 0.9131 at T1+T2+T3. Latent profile analysis separated risk-prone, efficient, stable, and irregular learner groups. Uncertainty analysis identified the clusters where predictions were less reliable, and SHAP explanations connected model predictions to interpretable activity and assessment trajectory features.
+
+The main contribution is a reproducible computational framework that connects dynamic competency modeling with prediction, profiling, uncertainty diagnosis, explainability, and adaptive educational decision support. Future work should test the decision layer with instructors, evaluate fairness across demographic groups, and compare the proxy competency score with psychometrically validated competency models.
+
+\section*{Declarations}
+\section*{Declaration of Competing Interests}
+The authors declare that they have no known competing financial interests or personal relationships that could have influenced the work reported in this paper.
+
+\section*{Acknowledgment}
+Not applicable to this work.
+
+\section*{Data Availability}
+This study uses the publicly available Open University Learning Analytics Dataset \cite{kuzilek2017oulad}. The raw dataset is not redistributed with the source code. The reproducible project expects users to obtain the official OULAD files and place them in the local raw-data directory. The source code and generated nonraw outputs are available in a public repository \cite{projectrepo}.
+
+
+\begin{thebibliography}{30}
+
+\bibitem{siemens2013learning}
+G. Siemens, "Learning analytics: The emergence of a discipline," \emph{American Behavioral Scientist}, vol. 57, no. 10, pp. 1380--1400, 2013, doi: 10.1177/0002764213498851.
+
+\bibitem{romero2020educational}
+C. Romero and S. Ventura, "Educational data mining and learning analytics: An updated survey," \emph{WIREs Data Mining and Knowledge Discovery}, vol. 10, no. 3, Art. no. e1355, 2020, doi: 10.1002/widm.1355.
+
+\bibitem{ifenthaler2020utilising}
+D. Ifenthaler and J. Y.-K. Yau, "Utilising learning analytics to support study success in higher education: A systematic review," \emph{Educational Technology Research and Development}, vol. 68, pp. 1961--1990, 2020, doi: 10.1007/s11423-020-09788-z.
+
+\bibitem{viberg2018landscape}
+O. Viberg, M. Hatakka, O. Balter, and A. Mavroudi, "The current landscape of learning analytics in higher education," \emph{Computers in Human Behavior}, vol. 89, pp. 98--110, 2018, doi: 10.1016/j.chb.2018.07.027.
+
+\bibitem{matcha2020dashboards}
+W. Matcha, D. Gasevic, A. Pardo, and M. Jovanovic, "A systematic review of empirical studies on learning analytics dashboards: A self-regulated learning perspective," \emph{IEEE Transactions on Learning Technologies}, vol. 13, no. 2, pp. 226--245, 2020, doi: 10.1109/TLT.2019.2916802.
+
+\bibitem{alyahyan2020predicting}
+E. Alyahyan and D. Dustegor, "Predicting academic success in higher education: Literature review and best practices," \emph{International Journal of Educational Technology in Higher Education}, vol. 17, Art. no. 3, 2020, doi: 10.1186/s41239-020-0177-7.
+
+\bibitem{hellas2018predicting}
+A. Hellas \emph{et al.}, "Predicting academic performance: A systematic literature review," in \emph{Proceedings Companion of the 23rd Annual ACM Conference on Innovation and Technology in Computer Science Education}, 2018, pp. 175--199, doi: 10.1145/3293881.3295783.
+
+\bibitem{kuzilek2017oulad}
+J. Kuzilek, M. Hlosta, and Z. Zdrahal, "Open University Learning Analytics Dataset," \emph{Scientific Data}, vol. 4, no. 1, Art. no. 170171, 2017, doi: 10.1038/sdata.2017.171.
+
+\bibitem{waheed2020predicting}
+H. Waheed, S.-U. Hassan, N. R. Aljohani, J. Hardman, S. Alelyani, and R. Nawaz, "Predicting academic performance of students from VLE big data using deep learning models," \emph{Computers in Human Behavior}, vol. 104, Art. no. 106189, 2020, doi: 10.1016/j.chb.2019.106189.
+
+\bibitem{mubarak2020prediction}
+A. A. Mubarak, H. Cao, and W. Zhang, "Prediction of students' early dropout based on their interaction logs in online learning environment," \emph{Interactive Learning Environments}, vol. 30, no. 8, pp. 1414--1433, 2022, doi: 10.1080/10494820.2020.1727529.
+
+\bibitem{tomasevic2020overview}
+N. Tomasevic, N. Gvozdenovic, and S. Vranes, "An overview and comparison of supervised data mining techniques for student exam performance prediction," \emph{Computers \& Education}, vol. 143, Art. no. 103676, 2020, doi: 10.1016/j.compedu.2019.103676.
+
+\bibitem{azcona2019detecting}
+D. Azcona, I.-H. Hsiao, and A. F. Smeaton, "Detecting students-at-risk in computer programming classes with learning analytics from students' digital footprints," \emph{User Modeling and User-Adapted Interaction}, vol. 29, pp. 759--788, 2019, doi: 10.1007/s11257-019-09234-7.
+
+\bibitem{piech2015deep}
+C. Piech, J. Bassen, J. Huang, S. Ganguli, M. Sahami, L. J. Guibas, and J. Sohl-Dickstein, "Deep knowledge tracing," in \emph{Proceedings of the 28th International Conference on Neural Information Processing Systems}, 2015, pp. 505--513.
+
+\bibitem{gervet2020deep}
+T. Gervet, K. Koedinger, J. Schneider, T. Mitchell, and T. Barnes, "When is deep learning the best approach to knowledge tracing?" \emph{Journal of Educational Data Mining}, vol. 12, no. 3, pp. 31--54, 2020.
+
+\bibitem{pandey2019self}
+S. Pandey and G. Karypis, "A self-attentive model for knowledge tracing," in \emph{Proceedings of the 12th International Conference on Educational Data Mining}, 2019, pp. 384--389.
+
+\bibitem{choi2020towards}
+Y. Choi, Y. Lee, J. Shin, and Y. Cho, "Towards an appropriate query, key, and value computation for knowledge tracing," in \emph{Proceedings of the 7th ACM Conference on Learning at Scale}, 2020, pp. 341--344, doi: 10.1145/3386527.3405945.
+
+\bibitem{akcapinar2019temporal}
+G. Akcapinar, A. Hershkovitz, A. Wise, and E. Akkoyunlu, "Modeling students' online learning behavior with temporal learning analytics," \emph{IEEE Transactions on Learning Technologies}, vol. 12, no. 4, pp. 1--13, 2019.
+
+\bibitem{lundberg2017shap}
+S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," in \emph{Proceedings of the 31st International Conference on Neural Information Processing Systems}, 2017, pp. 4768--4777.
+
+\bibitem{ribeiro2016why}
+M. T. Ribeiro, S. Singh, and C. Guestrin, "Why should I trust you? Explaining the predictions of any classifier," in \emph{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2016, pp. 1135--1144, doi: 10.1145/2939672.2939778.
+
+\bibitem{barredo2020explainable}
+A. Barredo Arrieta \emph{et al.}, "Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI," \emph{Information Fusion}, vol. 58, pp. 82--115, 2020, doi: 10.1016/j.inffus.2019.12.012.
+
+\bibitem{khosravi2022explainable}
+H. Khosravi \emph{et al.}, "Explainable Artificial Intelligence in education," \emph{Computers and Education: Artificial Intelligence}, vol. 3, Art. no. 100074, 2022, doi: 10.1016/j.caeai.2022.100074.
+
+\bibitem{baker2022algorithmic}
+R. S. Baker and A. Hawn, "Algorithmic bias in education," \emph{International Journal of Artificial Intelligence in Education}, vol. 32, pp. 1052--1092, 2022, doi: 10.1007/s40593-021-00285-9.
+
+\bibitem{mehrabi2021survey}
+N. Mehrabi, F. Morstatter, N. Saxena, K. Lerman, and A. Galstyan, "A survey on bias and fairness in machine learning," \emph{ACM Computing Surveys}, vol. 54, no. 6, pp. 1--35, 2021, doi: 10.1145/3457607.
+
+\bibitem{guo2017calibration}
+C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, "On calibration of modern neural networks," in \emph{Proceedings of the 34th International Conference on Machine Learning}, 2017, pp. 1321--1330.
+
+\bibitem{lakshminarayanan2017simple}
+B. Lakshminarayanan, A. Pritzel, and C. Blundell, "Simple and scalable predictive uncertainty estimation using deep ensembles," in \emph{Proceedings of the 31st International Conference on Neural Information Processing Systems}, 2017, pp. 6405--6416.
+
+\bibitem{breiman2001random}
+L. Breiman, "Random forests," \emph{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001, doi: 10.1023/A:1010933404324.
+
+\bibitem{chen2016xgboost}
+T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," in \emph{Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining}, 2016, pp. 785--794, doi: 10.1145/2939672.2939785.
+
+\bibitem{ke2017lightgbm}
+G. Ke, Q. Meng, T. Finley, T. Wang, W. Chen, W. Ma, Q. Ye, and T.-Y. Liu, "LightGBM: A highly efficient gradient boosting decision tree," in \emph{Proceedings of the 31st International Conference on Neural Information Processing Systems}, 2017, pp. 3149--3157.
+
+\bibitem{pedregosa2011scikit}
+F. Pedregosa \emph{et al.}, "Scikit-learn: Machine learning in Python," \emph{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+
+\bibitem{projectrepo}
+Wuzzapp, "Adaptive trajectory modeling research project," 2026. [Online]. Available: https://github.com/wuzzapp/adaptive-trajectory-modeling
+
+\end{thebibliography}
+
+\end{document}

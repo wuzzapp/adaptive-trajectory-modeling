@@ -1,0 +1,26 @@
+component,correlation,mi_score,shap_importance,leakage_risk,reason
+competency_growth_T3_T4,0.07174417720863749,0.452099440499506,0.2997062724768925,high,uses late/full-course evidence; invalid for early-intervention claims
+competency_growth_T2_T3,0.04074592297707927,0.3484104335852687,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+progression_stability_T4,0.3027197211131735,0.3468221059386303,,high,uses late/full-course evidence; invalid for early-intervention claims
+progression_stability_T3,0.28123645088465954,0.32429639814193,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_volatility,-0.1891028181785706,0.2875727816574285,0.6590868379757283,high,computed across T1-T4; includes future information for early prediction
+competency_growth_T1_T4,0.07066804687893755,0.2734197387030999,,high,uses late/full-course evidence; invalid for early-intervention claims
+progression_stability_T2,0.2588660284470217,0.2662798211266606,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_growth_T1_T2,0.02882146320023535,0.2528017829669491,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+assessment_mastery_T4,-0.5071965603910968,0.23268822875049922,,high,uses late/full-course evidence; invalid for early-intervention claims
+assessment_mastery_T3,-0.5088621231988076,0.22936673740227698,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_score_T4,-0.5168909490047294,0.21418485744352878,0.0810912479296746,high,uses late/full-course evidence; invalid for early-intervention claims
+competency_score_T3,-0.5201911379036446,0.2113321469350553,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_score_T2,-0.5184542610637498,0.2040773316313096,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+assessment_mastery_T2,-0.5054216686086435,0.1926742739487317,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+competency_score_T1,-0.5077020452588545,0.17556081561996417,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+learning_efficiency_T4,0.04556384402094085,0.15955584510634835,,high,uses late/full-course evidence; invalid for early-intervention claims
+assessment_mastery_T1,-0.4896848037602306,0.15774978920914307,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+learning_efficiency_T3,0.03892771341783307,0.13828131397799126,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+learning_efficiency_T2,0.027055065595179128,0.11508903961147188,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+progression_stability_T1,0.19791142283252128,0.10767575197840662,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+learning_efficiency_T1,0.008126507848056411,0.09648456543853756,,medium,derived from assessment/competency evidence; check temporal cutoff and normalization
+engagement_consistency_T4,0.20950558809945455,0.03962747040677095,,high,uses late/full-course evidence; invalid for early-intervention claims
+engagement_consistency_T3,0.17963944108881835,0.03357331902707328,,low,no direct target or obvious future reference from name
+engagement_consistency_T2,0.1459528603840625,0.030008695121593876,,low,no direct target or obvious future reference from name
+engagement_consistency_T1,0.07834752128351503,0.0217360279043326,,low,no direct target or obvious future reference from name

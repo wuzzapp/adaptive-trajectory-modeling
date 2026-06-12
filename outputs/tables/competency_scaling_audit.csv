@@ -1,0 +1,16 @@
+component,source,fit_scope,train_min,train_max,test_seen_during_fit
+assessment_mastery_T1,weighted_score_avg_T1,train_only,0.0,100.0,False
+learning_efficiency_T1,weighted_score_avg_T1/total_clicks_T1,train_only,0.0,95.0,False
+engagement_consistency_T1,activity_consistency_T1,train_only,0.0,1.0,False
+progression_stability_T1,"1 - min(1, score_std_T1/100)",train_only,0.29996428662531793,1.0,False
+passed_ratio_component_T1,passed_ratio_T1,train_only,0.0,1.0,False
+assessment_mastery_T2,weighted_score_avg_T2,train_only,0.0,100.0,False
+learning_efficiency_T2,weighted_score_avg_T2/total_clicks_T2,train_only,0.0,73.66666666666667,False
+engagement_consistency_T2,activity_consistency_T2,train_only,0.0,1.0,False
+progression_stability_T2,"1 - min(1, score_std_T2/100)",train_only,0.34239069349651075,1.0,False
+passed_ratio_component_T2,passed_ratio_T2,train_only,0.0,1.0,False
+assessment_mastery_T3,weighted_score_avg_T3,train_only,0.0,100.0,False
+learning_efficiency_T3,weighted_score_avg_T3/total_clicks_T3,train_only,0.0,88.125,False
+engagement_consistency_T3,activity_consistency_T3,train_only,0.0,1.0,False
+progression_stability_T3,"1 - min(1, score_std_T3/100)",train_only,0.34239069349651075,1.0,False
+passed_ratio_component_T3,passed_ratio_T3,train_only,0.0,1.0,False

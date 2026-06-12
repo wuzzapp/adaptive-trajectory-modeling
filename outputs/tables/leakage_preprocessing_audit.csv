@@ -1,0 +1,5 @@
+transformation,leakage_found,severity,evidence
+sklearn imputation/scaling/one-hot inside modeling Pipeline,No,low,modeling.py lines 46-53 fit preprocessing inside train-only Pipeline
+competency min-max normalization,Yes,medium,competency_features.py lines 7-12 normalize using entire processed dataset before split
+clustering StandardScaler and KMeans/GMM,Yes,high for S5/S6,clustering.py lines 12-20 fit scaler/clustering on full master_df before train_test_split
+PCA visualization,No for model metrics,low,visualization only; not used as predictive feature

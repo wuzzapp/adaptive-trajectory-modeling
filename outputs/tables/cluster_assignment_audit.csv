@@ -1,0 +1,2 @@
+method,train_silhouette,train_davies_bouldin,train_cluster_sizes,test_cluster_sizes,test_seen_during_fit
+KMeans,0.33086573758553217,1.7035908823254924,"{""0"": 6279, ""1"": 4477, ""2"": 2898, ""3"": 12468}","{""0"": 1564, ""1"": 1099, ""2"": 740, ""3"": 3068}",False
